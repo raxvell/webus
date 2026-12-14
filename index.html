@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио · Графический дизайнер и педагог</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #fafafa;
+            color: #1a1a1a;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            padding: 80px 0 60px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: clamp(18px, 2.5vw, 24px);
+            color: #555;
+            max-width: 600px;
+            font-weight: 400;
+        }
+
+        /* Stats row */
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            padding: 48px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .stat-item {
+            flex: 1 1 180px;
+        }
+
+        .stat-number {
+            font-size: 40px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #777;
+        }
+
+        /* Sections */
+        section {
+            padding: 64px 0;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        section:last-of-type {
+            border-bottom: none;
+        }
+
+        h2 {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 32px;
+        }
+
+        /* About */
+        .about-text {
+            font-size: 18px;
+            max-width: 720px;
+            color: #333;
+        }
+
+        .about-text p + p {
+            margin-top: 16px;
+        }
+
+        /* Cards / expertise */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 16px;
+            padding: 28px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-icon {
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .card p {
+            font-size: 15px;
+            color: #666;
+        }
+
+        /* Topics list */
+        .topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .topic-tag {
+            background: #fff;
+            border: 1px solid #eaeaea;
+            border-radius: 100px;
+            padding: 10px 20px;
+            font-size: 15px;
+            color: #333;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .topic-tag:hover {
+            background: #1a1a1a;
+            border-color: #1a1a1a;
+            color: #fff;
+        }
+
+        /* Timeline / experience */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .timeline-item {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .timeline-period {
+            font-size: 14px;
+            color: #888;
+            min-width: 160px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timeline-role {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .timeline-org {
+            font-size: 15px;
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            padding: 48px 0;
+            font-size: 14px;
+            color: #999;
+            border-top: 1px solid #eaeaea;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header {
+                padding: 48px 0 36px;
+            }
+
+            .stats {
+                gap: 28px;
+            }
+
+            .stat-number {
+                font-size: 32px;
+            }
+
+            section {
+                padding: 48px 0;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="badge">Графический дизайнер · Педагог</div>
+        <h1>Дизайн, который<br>учат и делают</h1>
+        <p class="subtitle">
+            Помогаю начинающим освоить графический дизайн и сам создаю визуальные решения
+            для интерфейсов, презентаций и социальных сетей.
+        </p>
+    </header>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number">13+</div>
+            <div class="stat-label">лет в профессии</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">6+</div>
+            <div class="stat-label">лет в графическом дизайне</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">4+</div>
+            <div class="stat-label">года преподавания</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">∞</div>
+            <div class="stat-label">насмотренность</div>
+        </div>
+    </div>
+
+    <section>
+        <h2>О подходе</h2>
+        <div class="about-text">
+            <p>
+                Начинал с интернет-маркетинга, но со временем понял: мне важно не только
+                продвигать, но и создавать визуальное. Сейчас совмещаю две роли —
+                графического дизайнера и педагога дополнительного образования.
+            </p>
+            <p>
+                В дизайне ценю насмотренность выше правил: глаз, натренированный на сотнях
+                хороших работ, подсказывает решение быстрее любой теории. В преподавании
+                придерживаюсь того же принципа — меньше лекций, больше практики и
+                видимого результата уже на первом занятии.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Чем занимаюсь</h2>
+        <div class="grid">
+            <div class="card">
+                <div class="card-icon">◐</div>
+                <h3>Графический дизайн</h3>
+                <p>Интерфейсы, презентации, баннеры, оформление социальных сетей. Работаю в Figma и других инструментах.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">◑</div>
+                <h3>Обучение дизайну</h3>
+                <p>Программы для детей и подростков. Первое занятие — сразу практика: ребёнок уходит с готовым макетом.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">◒</div>
+                <h3>Методика и организация</h3>
+                <p>Выстраиваю образовательный процесс, отслеживаю прогресс учеников, объясняю результаты родителям.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">◓</div>
+                <h3>Обратная связь</h3>
+                <p>Мягкая критика без обесценивания. Сначала сильные стороны, потом точки роста — так интерес не пропадает.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Темы, в которых разбираюсь</h2>
+        <div class="topics">
+            <span class="topic-tag">Насмотренность</span>
+            <span class="topic-tag">Figma</span>
+            <span class="topic-tag">Композиция</span>
+            <span class="topic-tag">Типографика</span>
+            <span class="topic-tag">Цвет</span>
+            <span class="topic-tag">Интерфейсы</span>
+            <span class="topic-tag">Презентации</span>
+            <span class="topic-tag">Баннеры</span>
+            <span class="topic-tag">Соцсети</span>
+            <span class="topic-tag">Векторная графика</span>
+            <span class="topic-tag">Первое занятие</span>
+            <span class="topic-tag">Мотивация детей</span>
+            <span class="topic-tag">Оценка работ</span>
+            <span class="topic-tag">Дополнительное образование</span>
+        </div>
+    </section>
+
+    <section>
+        <h2>Опыт</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-period">2022 — сейчас</div>
+                <div>
+                    <div class="timeline-role">Педагог дополнительного образования</div>
+                    <div class="timeline-org">ОГБН ОО «ДТДМ»</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-period">2020 — сейчас</div>
+                <div>
+                    <div class="timeline-role">Графический дизайнер</div>
+                    <div class="timeline-org">Частная практика</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-period">2022 — 2024</div>
+                <div>
+                    <div class="timeline-role">SMM-менеджер</div>
+                    <div class="timeline-org">ОГБН ОО «ДТДМ»</div>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-period">2013 — 2021</div>
+                <div>
+                    <div class="timeline-role">Интернет-маркетолог</div>
+                    <div class="timeline-org">Частная практика</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Образование</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-period">2013 — 2018</div>
+                <div>
+                    <div class="timeline-role">Педагогическое образование</div>
+                    <div class="timeline-org">Ульяновский государственный педагогический университет имени И.Н. Ульянова · Бакалавр</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Портфолио · графический дизайнер и педагог дополнительного образования</p>
+    </footer>
+
+</div>
+
+<script>
+    // Плавное появление карточек при скролле
+    const cards = document.querySelectorAll('.card');
+    const tags = document.querySelectorAll('.topic-tag');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    cards.forEach((card, i) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(12px)';
+        card.style.transition = `opacity 0.4s ease ${i * 0.06}s, transform 0.4s ease ${i * 0.06}s`;
+        observer.observe(card);
+    });
+
+    tags.forEach((tag, i) => {
+        tag.style.opacity = '0';
+        tag.style.transform = 'translateY(8px)';
+        tag.style.transition = `opacity 0.3s ease ${i * 0.02}s, transform 0.3s ease ${i * 0.02}s`;
+        observer.observe(tag);
+    });
+
+    // Лёгкий hover-эффект для тегов
+    tags.forEach(tag => {
+        tag.addEventListener('mouseenter', () => {
+            tag.style.transform = 'translateY(-2px)';
+        });
+        tag.addEventListener('mouseleave', () => {
+            tag.style.transform = 'translateY(0)';
+        });
+    });
+</script>
+
+</body>
+</html>
