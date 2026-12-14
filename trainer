@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр цвета · Найди плохой оттенок</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background:#f4f4f6;
+    color:#1a1a1a;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .app {
+    width:100%;
+    max-width:720px;
+    background:#fff;
+    border-radius:24px;
+    padding:32px;
+    box-shadow:0 12px 40px rgba(0,0,0,.08);
+  }
+
+  .topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    font-size:14px;
+    color:#888;
+  }
+
+  .topbar strong { color:#1a1a1a; }
+
+  .progress {
+    display:flex;
+    gap:6px;
+  }
+
+  .dot {
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#e4e4e8;
+    transition:background .3s;
+  }
+
+  .dot.done { background:#1a1a1a; }
+  .dot.current { background:#ffb400; }
+  .dot.fail { background:#e5484d; }
+
+  h1 {
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-.02em;
+    margin-bottom:6px;
+  }
+
+  .hint {
+    font-size:14px;
+    color:#777;
+    margin-bottom:24px;
+  }
+
+  .grid {
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:14px;
+  }
+
+  @media (max-width:520px) {
+    .grid { grid-template-columns:repeat(3, 1fr); gap:10px; }
+  }
+
+  .circle {
+    aspect-ratio:1;
+    border-radius:50%;
+    cursor:pointer;
+    border:3px solid transparent;
+    transition:transform .15s, border-color .2s, box-shadow .2s;
+    position:relative;
+  }
+
+  .circle:hover:not(.locked) {
+    transform:scale(1.06);
+    box-shadow:0 6px 18px rgba(0,0,0,.15);
+  }
+
+  .circle.locked { cursor:default; }
+
+  .circle.correct {
+    border-color:#1a1a1a;
+    box-shadow:0 0 0 4px rgba(26,26,26,.12);
+  }
+
+  .circle.wrong {
+    border-color:#e5484d;
+    animation:shake .3s;
+  }
+
+  .circle.reveal {
+    border-color:#22a06b;
+    animation:pulse .6s;
+  }
+
+  @keyframes shake {
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-5px); }
+    75%{ transform:translateX(5px); }
+  }
+
+  @keyframes pulse {
+    0%{ box-shadow:0 0 0 0 rgba(34,160,107,.5); }
+    100%{ box-shadow:0 0 0 14px rgba(34,160,107,0); }
+  }
+
+  .status {
+    margin-top:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .attempts {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    font-size:14px;
+    color:#666;
+  }
+
+  .heart {
+    width:16px;
+    height:16px;
+    border-radius:50%;
+    background:#1a1a1a;
+    transition:background .2s, transform .2s;
+  }
+
+  .heart.lost { background:#e4e4e8; transform:scale(.8); }
+
+  .message {
+    font-size:15px;
+    font-weight:500;
+    min-height:22px;
+  }
+
+  .message.good { color:#22a06b; }
+  .message.bad { color:#e5484d; }
+
+  .btn {
+    padding:12px 24px;
+    border:none;
+    border-radius:12px;
+    background:#1a1a1a;
+    color:#fff;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .2s, transform .1s;
+  }
+
+  .btn:hover { background:#333; }
+  .btn:active { transform:scale(.97); }
+  .btn:disabled { background:#ccc; cursor:not-allowed; }
+
+  .btn.ghost {
+    background:#f0f0f2;
+    color:#1a1a1a;
+  }
+  .btn.ghost:hover { background:#e4e4e8; }
+
+  /* Финал */
+  .result {
+    text-align:center;
+    padding:12px 0;
+  }
+
+  .result h2 {
+    font-size:26px;
+    margin-bottom:8px;
+    letter-spacing:-.02em;
+  }
+
+  .result .score {
+    font-size:48px;
+    font-weight:800;
+    letter-spacing:-.03em;
+    margin:8px 0;
+  }
+
+  .result p {
+    color:#777;
+    font-size:15px;
+    margin-bottom:24px;
+  }
+
+  .result-actions {
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Игровой экран -->
+  <div id="gameScreen">
+
+    <div class="topbar">
+      <span>Шаг <strong id="stepNum">1</strong> из <strong>5</strong></span>
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <h1>Найди «плохой» цвет</h1>
+    <p class="hint">Один из кругов испорчен: слишком грязный, блёклый или вырвиглазный. Кликни по нему. Дано 3 попытки.</p>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="status">
+      <div class="attempts">
+        <span>Попытки:</span>
+        <div class="heart" id="h1"></div>
+        <div class="heart" id="h2"></div>
+        <div class="heart" id="h3"></div>
+      </div>
+      <div class="message" id="message"></div>
+    </div>
+
+  </div>
+
+  <!-- Экран результата -->
+  <div id="resultScreen" class="result hidden">
+    <h2 id="resultTitle">Результат</h2>
+    <div class="score" id="resultScore">0 / 5</div>
+    <p id="resultText"></p>
+    <div class="result-actions">
+      <button class="btn" onclick="restart()">Играть снова</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   ГЕНЕРАЦИЯ ЦВЕТОВ
+   ========================================================= */
+
+// HSL -> HEX
+function hslToHex(h, s, l) {
+  s /= 100; l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+}
+
+// Случайное число в диапазоне
+const rand = (min, max) => Math.random() * (max - min) + min;
+
+// Создать "хороший" цвет на основе базового тона
+function makeGoodColor(baseHue) {
+  // Небольшие вариации тона, насыщенности и светлоты — все выглядят гармонично
+  const hue = (baseHue + rand(-12, 12) + 360) % 360;
+  const sat = rand(55, 85);
+  const light = rand(45, 65);
+  return hslToHex(hue, sat, light);
+}
+
+// Создать "плохой" цвет — один из трёх типов порчи
+function makeBadColor(baseHue, goodColors) {
+  const type = Math.floor(rand(0, 3)); // 0 грязный, 1 блёклый, 2 вырвиглазный
+  let hue = (baseHue + rand(-10, 10) + 360) % 360;
+  let sat, light;
+
+  if (type === 0) {
+    // Грязный: много серого (низкая насыщенность) + тёмный
+    sat = rand(8, 22);
+    light = rand(28, 42);
+  } else if (type === 1) {
+    // Блёклый: очень светлый и маленасыщенный
+    sat = rand(15, 30);
+    light = rand(78, 92);
+  } else {
+    // Вырвиглазный: максимальная насыщенность + кислотная светлота
+    sat = rand(95, 100);
+    light = rand(48, 58);
+  }
+
+  return hslToHex(hue, sat, light);
+}
+
+/* =========================================================
+   ИГРОВАЯ ЛОГИКА
+   ========================================================= */
+
+const TOTAL_STEPS = 5;
+const MAX_ATTEMPTS = 3;
+
+// Базовые тона для 5 шагов (разные цвета)
+const BASE_HUES = [0, 45, 140, 210, 285]; // красный, жёлтый, зелёный, синий, фиолетовый
+
+let state = {
+  step: 0,
+  attempts: MAX_ATTEMPTS,
+  score: 0,
+  badIndex: -1,
+  locked: false,
+  stepResults: [] // true/false для каждого шага
+};
+
+const gridEl = document.getElementById('grid');
+const messageEl = document.getElementById('message');
+const stepNumEl = document.getElementById('stepNum');
+const progressEl = document.getElementById('progress');
+const hearts = [document.getElementById('h1'), document.getElementById('h2'), document.getElementById('h3')];
+
+// Отрисовать прогресс-точки
+function renderProgress() {
+  progressEl.innerHTML = '';
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if (i < state.step) {
+      d.classList.add(state.stepResults[i] ? 'done' : 'fail');
+    } else if (i === state.step) {
+      d.classList.add('current');
+    }
+    progressEl.appendChild(d);
+  }
+}
+
+// Обновить сердечки попыток
+function renderHearts() {
+  hearts.forEach((h, i) => {
+    h.classList.toggle('lost', i >= state.attempts);
+  });
+}
+
+// Сгенерировать новый шаг
+function newStep() {
+  state.attempts = MAX_ATTEMPTS;
+  state.locked = false;
+  state.badIndex = Math.floor(rand(0, 12));
+
+  const baseHue = BASE_HUES[state.step];
+  const goodColors = [];
+  for (let i = 0; i < 11; i++) {
+    goodColors.push(makeGoodColor(baseHue));
+  }
+
+  // Собираем 12 цветов: 11 хороших + 1 плохой
+  const colors = [];
+  let gi = 0;
+  for (let i = 0; i < 12; i++) {
+    if (i === state.badIndex) {
+      colors.push(makeBadColor(baseHue, goodColors));
+    } else {
+      colors.push(goodColors[gi++]);
+    }
+  }
+
+  // Рендер
+  gridEl.innerHTML = '';
+  colors.forEach((color, idx) => {
+    const c = document.createElement('div');
+    c.className = 'circle';
+    c.style.background = color;
+    c.dataset.index = idx;
+    c.addEventListener('click', () => handleClick(idx, c));
+    gridEl.appendChild(c);
+  });
+
+  stepNumEl.textContent = state.step + 1;
+  messageEl.textContent = '';
+  messageEl.className = 'message';
+  renderProgress();
+  renderHearts();
+}
+
+// Клик по кругу
+function handleClick(idx, el) {
+  if (state.locked) return;
+
+  if (idx === state.badIndex) {
+    // Правильно!
+    state.locked = true;
+    el.classList.add('correct');
+    state.score++;
+    state.stepResults.push(true);
+    messageEl.textContent = 'Верно! Это был плохой цвет.';
+    messageEl.className = 'message good';
+    lockAll();
+    setTimeout(nextStep, 900);
+  } else {
+    // Ошибка
+    state.attempts--;
+    el.classList.add('wrong');
+    renderHearts();
+
+    if (state.attempts <= 0) {
+      // Попытки кончились — показываем правильный
+      state.locked = true;
+      state.stepResults.push(false);
+      const badEl = gridEl.querySelector(`[data-index="${state.badIndex}"]`);
+      badEl.classList.add('reveal');
+      messageEl.textContent = 'Попытки кончились. Плохой цвет подсвечен.';
+      messageEl.className = 'message bad';
+      lockAll();
+      setTimeout(nextStep, 1400);
+    } else {
+      messageEl.textContent = `Не этот. Осталось попыток: ${state.attempts}`;
+      messageEl.className = 'message bad';
+    }
+  }
+}
+
+function lockAll() {
+  gridEl.querySelectorAll('.circle').forEach(c => c.classList.add('locked'));
+}
+
+// Переход к следующему шагу
+function nextStep() {
+  state.step++;
+  if (state.step >= TOTAL_STEPS) {
+    showResult();
+  } else {
+    newStep();
+  }
+}
+
+// Показать финал
+function showResult() {
+  document.getElementById('gameScreen').classList.add('hidden');
+  const rs = document.getElementById('resultScreen');
+  rs.classList.remove('hidden');
+
+  const score = state.score;
+  const title = document.getElementById('resultTitle');
+  const scoreEl = document.getElementById('resultScore');
+  const textEl = document.getElementById('resultText');
+
+  scoreEl.textContent = `${score} / ${TOTAL_STEPS}`;
+
+  if (score === 5) {
+    title.textContent = 'Идеально!';
+    textEl.textContent = 'Вы безошибочно чувствуете «грязные» и вырвиглазные оттенки. Насмотренность на высоте.';
+  } else if (score >= 3) {
+    title.textContent = 'Хороший результат';
+    textEl.textContent = 'Большинство плохих цветов найдено. Есть куда расти — потренируйтесь ещё.';
+  } else if (score >= 1) {
+    title.textContent = 'Есть над чем работать';
+    textEl.textContent = 'Вы нашли часть плохих оттенков, но глаз пока не всегда различает дисгармонию.';
+  } else {
+    title.textContent = 'Нужна практика';
+    textEl.textContent = 'Ни один плохой цвет не найден. Это нормально — насмотренность тренируется.';
+  }
+}
+
+// Рестарт
+function restart() {
+  state = { step:0, attempts:MAX_ATTEMPTS, score:0, badIndex:-1, locked:false, stepResults:[] };
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  newStep();
+}
+
+// Старт
+newStep();
+</script>
+</body>
+</html>
